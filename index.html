@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Góc đọc 5D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vui, ấm, rõ ràng như một góc thư viện lớp học
+   IDEA: một giá sách; mỗi tính năng là một gáy sách màu
+   PICTURE: dãy gáy sách lớn ở đầu trang làm thanh điều hướng
+   COLOUR and TYPE: đỏ cam gáy sách, xanh mực, vàng nắng; Baloo 2 + Be Vietnam Pro
+   LAYOUT: tiêu đề, giá sách, một khu làm việc rộng; xếp dọc dưới 760px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121826);--ink:light-dark(#1d2b45,#eef2f8);--soft:light-dark(#f3f5f9,#1b2335);
+--line:light-dark(#d9dee8,#2c3650);--red:#e8553d;--blue:#1d3a6b;--sun:#ffc83d;--teal:#1f8a83;--mute:light-dark(#5a6680,#a9b3c7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px);font-weight:800}
+h2{font-size:clamp(26px,4vw,34px);font-weight:800;margin-bottom:6px}
+h3{font-size:20px;font-weight:700}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--blue);color:#fff;padding-bottom:0}
+header p{margin:6px 0 18px;color:#dfe7f5;max-width:60ch}
+.shelf{display:flex;gap:10px;align-items:flex-end;overflow-x:auto;padding-bottom:0;border-bottom:14px solid #8a5a2b}
+.spine{flex:1 0 150px;min-height:150px;border:0;border-radius:8px 8px 0 0;color:#fff;text-decoration:none;
+display:flex;flex-direction:column;justify-content:flex-end;padding:14px 14px 12px;font:800 22px/1.1 "Baloo 2",sans-serif;
+box-shadow:inset -10px 0 0 rgba(0,0,0,.12),inset 0 6px 0 rgba(255,255,255,.18);transition:transform .2s}
+.spine small{font:600 13px/1.3 "Be Vietnam Pro",sans-serif;opacity:.92;margin-top:4px}
+.spine:nth-child(1){background:var(--red);min-height:170px}.spine:nth-child(2){background:var(--teal);min-height:150px}
+.spine:nth-child(3){background:#c9871a;min-height:180px}.spine:nth-child(4){background:#7a4fb5;min-height:160px}
+.spine[aria-current=true]{transform:translateY(-12px);outline:3px solid var(--sun);outline-offset:-3px}
+.spine:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:600px){.shelf{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-bottom-width:10px}.spine,.spine:nth-child(n){min-height:96px;font-size:20px}.spine[aria-current=true]{transform:none}}
+@media (prefers-reduced-motion:reduce){.spine{transition:none}}
+section[data-view]{display:none}section[data-view].on{display:block}
+.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;font:600 15px "Be Vietnam Pro",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.book{display:grid;grid-template-columns:18px minmax(0,1fr);border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.book .sp{background:var(--c)}.book .in{padding:14px}
+.book .meta{font-size:13px;color:var(--mute);margin:2px 0 8px}
+.book p{margin:0 0 12px;font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:700;background:var(--soft);border-radius:6px;padding:2px 8px;margin-right:6px}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;font:700 16px "Be Vietnam Pro",sans-serif;cursor:pointer;background:var(--red);color:#fff}
+.btn.alt{background:var(--soft);color:var(--ink);border:2px solid var(--line)}
+.btn.blue{background:var(--blue)}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.two{display:grid;gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-weight:700;margin:14px 0 6px}
+label .hint{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+input[type=text],textarea,select{width:100%;font:16px "Be Vietnam Pro",sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:92px;resize:vertical}
+.box{background:var(--soft);border-radius:14px;padding:18px}
+.note{font-size:13px;color:var(--mute)}
+.warn{color:var(--red);font-weight:700;min-height:1.5em;margin:8px 0}
+.preview{background:#fff;border-radius:14px;border:2px solid var(--line);padding:10px}
+.preview canvas{width:100%;height:auto;display:block;border-radius:8px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{width:44px;height:44px;border-radius:10px;border:3px solid transparent;cursor:pointer}
+.sw[aria-pressed=true]{border-color:var(--ink)}
+.quiz li{margin:10px 0}.quiz .row{margin-top:6px}
+.ok{color:var(--teal);font-weight:700}.no{color:var(--red);font-weight:700}
+.timer{font:800 44px/1 "Baloo 2",sans-serif;color:var(--red);font-variant-numeric:tabular-nums}
+dialog{border:0;border-radius:16px;max-width:min(92vw,620px);padding:18px;background:var(--bg);color:var(--ink)}
+dialog img{width:100%;border-radius:10px}
+dialog::backdrop{background:rgba(10,20,40,.6)}
+footer{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>Góc đọc 5D</h1>
+  <p>Đọc thật, nghĩ sâu, làm sản phẩm và giới thiệu cho bạn. Chọn một cuốn sách trên giá để bắt đầu.</p>
+  <nav class="shelf" aria-label="Các tính năng">
+   <a class="spine" href="#tu-sach">Tủ sách<small>Chọn bài đọc theo chủ điểm</small></a>
+   <a class="spine" href="#phieu-doc">Phiếu đọc<small>Ghi chi tiết em nhớ</small></a>
+   <a class="spine" href="#bia-sach">Bìa sách<small>Thiết kế bìa mới</small></a>
+   <a class="spine" href="#dai-su">Đại sứ sách<small>Giới thiệu cho bạn</small></a>
+  </nav>
+ </div>
+</header>
+
+<main class="band"><div class="wrap">
+
+<section data-view="tu-sach">
+ <h2>Tủ sách theo chủ điểm</h2>
+ <p class="lead">Chọn chủ điểm của tuần, đọc lời giới thiệu, rồi bấm “Em chọn bài này” để làm phiếu đọc.</p>
+ <div class="chips" id="cdChips"></div>
+ <div class="chips" id="tlChips"></div>
+ <label for="q">Tìm tên sách hoặc tác giả</label>
+ <input type="text" id="q" placeholder="Ví dụ: Tô Hoài">
+ <p class="note">Danh mục gợi ý mẫu. Cô giáo sẽ bổ sung thêm sách có trong tủ sách lớp và thư viện trường.</p>
+ <div class="grid" id="books"></div>
+
+ <div class="two" style="margin-top:32px">
+  <div class="box">
+   <h3>Mẹo tìm bài đọc trên mạng</h3>
+   <ol>
+    <li>Gõ tên chủ điểm kèm từ “truyện thiếu nhi” hoặc “thơ thiếu nhi”.</li>
+    <li>Chọn trang có <b>tên bài và tên tác giả</b>, có đầy đủ câu chuyện hoặc bài thơ.</li>
+    <li>Không chọn trang ghi “lời giải”, “bài mẫu”, “phiếu đọc mẫu”. Đó là bài người khác làm sẵn.</li>
+    <li>Ghi lại tên trang em đã đọc vào phiếu đọc.</li>
+    <li>Đọc trên mạng khi có người lớn bên cạnh, mỗi lần không quá 20 phút.</li>
+   </ol>
+  </div>
+  <div class="box quiz">
+   <h3>Thử tài: văn bản gốc hay bài giải mẫu?</h3>
+   <ol id="quiz"></ol>
+   <p id="quizScore" class="note"></p>
+  </div>
+ </div>
+</section>
+
+<section data-view="phieu-doc">
+ <h2>Phiếu đọc của em</h2>
+ <p class="lead">Ba câu hỏi ngắn. Hãy ghi những chi tiết mà chỉ người đã đọc thật mới biết.</p>
+ <div class="two">
+  <form id="pForm" class="box" autocomplete="off">
+   <h3>1. Em đọc gì?</h3>
+   <label for="pName">Tên em</label><input type="text" id="pName" maxlength="40">
+   <label for="pTitle">Tên bài hoặc tên sách</label><input type="text" id="pTitle" maxlength="80">
+   <label for="pAuthor">Tác giả</label><input type="text" id="pAuthor" maxlength="60">
+   <label for="pGenre">Thể loại</label>
+   <select id="pGenre"><option value="truyen">Truyện</option><option value="tho">Thơ</option><option value="thongtin">Văn bản thông tin</option></select>
+   <label for="pSource">Em tìm bài này ở đâu?</label>
+   <select id="pSource"><option>Tủ sách lớp</option><option>Thư viện trường</option><option>Góc đọc 5D</option><option>Sách ở nhà</option><option>Trang web khác</option></select>
+   <input type="text" id="pWeb" maxlength="80" placeholder="Ghi tên trang web em đã đọc" hidden aria-label="Tên trang web">
+   <h3 style="margin-top:20px">2. Em nhớ chi tiết nào?</h3>
+   <label for="pDetail"><span class="hint" id="pDetailHint"></span></label>
+   <textarea id="pDetail" maxlength="400"></textarea>
+   <h3 style="margin-top:20px">3. Chi tiết đó giúp em hiểu hoặc nghĩ gì?</h3>
+   <label for="pThink"><span class="hint" id="pThinkHint"></span></label>
+   <textarea id="pThink" maxlength="400"></textarea>
+   <label>Em thích bài này mấy sao?</label>
+   <div class="chips" id="stars"></div>
+   <p class="warn" id="pWarn" role="status"></p>
+   <div class="row">
+    <button class="btn" type="submit">Hoàn thành phiếu</button>
+    <button class="btn alt" type="button" id="pNew">Làm phiếu mới</button>
+   </div>
+  </form>
+  <div>
+   <div class="preview"><canvas id="pCanvas" width="1000" height="900" aria-label="Phiếu đọc của em"></canvas></div>
+   <div class="row" style="margin-top:12px">
+    <button class="btn blue" type="button" id="pSave">Lưu ảnh phiếu</button>
+    <button class="btn alt" type="button" id="pCopy">Sao chép để gửi cô</button>
+   </div>
+   <p class="note">Phiếu được giữ lại trên máy này, lần sau mở vẫn còn.</p>
+  </div>
+ </div>
+</section>
+
+<section data-view="bia-sach">
+ <h2>Thiết kế bìa sách mới</h2>
+ <p class="lead">Vẽ một bìa mới cho cuốn sách em đã đọc. Bìa phải cho bạn đoán được câu chuyện nói về điều gì.</p>
+ <div class="two">
+  <div class="box">
+   <label for="bTitle">Tên sách</label><input type="text" id="bTitle" maxlength="50">
+   <label for="bAuthor">Tác giả</label><input type="text" id="bAuthor" maxlength="40">
+   <label for="bBy">Bìa do em nào vẽ</label><input type="text" id="bBy" maxlength="30">
+   <label>Màu bìa</label><div class="swatches" id="bColors"></div>
+   <label>Hình trên bìa</label><div class="chips" id="bMotifs"></div>
+   <label>Bố cục</label><div class="chips" id="bLayouts"></div>
+   <label for="bFile">Hoặc dùng tranh em tự vẽ trên giấy<span class="hint">Chụp ảnh tranh rồi chọn ảnh ở đây.</span></label>
+   <input type="file" id="bFile" accept="image/*">
+   <label for="bWhy">Vì sao em thiết kế bìa như vậy?<span class="hint">Nêu chi tiết trong sách khiến em chọn màu và hình này.</span></label>
+   <textarea id="bWhy" maxlength="300"></textarea>
+   <p class="warn" id="bWarn" role="status"></p>
+  </div>
+  <div>
+   <div class="preview"><canvas id="bCanvas" width="700" height="980" aria-label="Bìa sách em thiết kế"></canvas></div>
+   <div class="row" style="margin-top:12px">
+    <button class="btn blue" type="button" id="bSave">Lưu ảnh bìa</button>
+    <button class="btn alt" type="button" id="bReset">Làm lại</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section data-view="dai-su">
+ <h2>Góc Đại sứ sách</h2>
+ <p class="lead">Chuẩn bị lời giới thiệu trong một phút để bạn muốn đọc cuốn sách em yêu thích.</p>
+ <div class="two">
+  <div class="box">
+   <label for="dName">Đại sứ</label><input type="text" id="dName" maxlength="40">
+   <label for="dTitle">Cuốn sách em giới thiệu</label><input type="text" id="dTitle" maxlength="80">
+   <label for="dWhy">Em muốn giới thiệu vì…</label><textarea id="dWhy" maxlength="250"></textarea>
+   <label for="dDetail">Một chi tiết đáng nhớ<span class="hint">Kể ngắn, đừng kể hết câu chuyện.</span></label><textarea id="dDetail" maxlength="250"></textarea>
+   <label for="dAsk">Câu hỏi để bạn tò mò<span class="hint">Ví dụ: Theo bạn, nhân vật có tìm được đường về nhà không?</span></label><input type="text" id="dAsk" maxlength="120">
+   <p class="warn" id="dWarn" role="status"></p>
+   <div class="row"><button class="btn" type="button" id="dMake">Tạo thẻ giới thiệu</button></div>
+   <div class="box" style="background:var(--bg);margin-top:18px">
+    <h3>Tập nói trong một phút</h3>
+    <p class="note">Bấm bắt đầu rồi nói lời giới thiệu thành tiếng. Cố gắng nói đủ ba ý trước khi hết giờ.</p>
+    <div class="row"><span class="timer" id="tShow">1:00</span>
+     <button class="btn blue" type="button" id="tGo">Bắt đầu</button><button class="btn alt" type="button" id="tStop">Dừng</button></div>
+   </div>
+  </div>
+  <div>
+   <div class="preview"><canvas id="dCanvas" width="1000" height="700" aria-label="Thẻ giới thiệu sách"></canvas></div>
+   <div class="row" style="margin-top:12px">
+    <button class="btn blue" type="button" id="dSave">Lưu ảnh thẻ</button>
+    <button class="btn alt" type="button" id="dCopy">Sao chép lời giới thiệu</button>
+   </div>
+   <h3 style="margin-top:24px">Thẻ giới thiệu của lớp</h3>
+   <p class="note">Hai thẻ mẫu để các em tham khảo cách viết. Cô giáo sẽ đưa thẻ hay của lớp lên đây.</p>
+   <div class="grid" id="gallery" style="grid-template-columns:minmax(0,1fr)"></div>
+  </div>
+ </div>
+</section>
+
+</div></main>
+<footer class="band"><div class="wrap">Góc đọc 5D · Hoạt động Đọc mở rộng, Tiếng Việt lớp 5. Trang không thu thập thông tin cá nhân của học sinh.</div></footer>
+
+<dialog id="dlg"><h3>Ảnh của em đã sẵn sàng</h3><p class="note">Nhấn giữ vào ảnh (điện thoại) hoặc bấm chuột phải (máy tính) để lưu ảnh, rồi gửi cô qua Zalo.</p><img id="dlgImg" alt="Ảnh sản phẩm"><div class="row" style="margin-top:12px"><button class="btn" type="button" id="dlgClose">Đóng</button></div></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem("gd5d-"+k);return v?JSON.parse(v):d}catch(e){return d}},
+ set(k,v){try{localStorage.setItem("gd5d-"+k,JSON.stringify(v))}catch(e){}}};
+
+const CHU_DIEM=["Thế giới tuổi thơ","Thiên nhiên kì thú","Trên con đường học tập","Nghệ thuật muôn màu","Vẻ đẹp cuộc sống","Hương sắc trăm miền","Tiếp bước cha ông","Thế giới của chúng ta"];
+const TL={truyen:"Truyện",tho:"Thơ",thongtin:"Văn bản thông tin"};
+const BOOKS=[
+ {t:"Totto-chan bên cửa sổ",a:"Kuroyanagi Tetsuko",cd:0,tl:"truyen",d:"Cô bé Totto-chan được học ở một ngôi trường rất lạ, nơi lớp học là những toa tàu cũ.",o:"Thư viện trường"},
+ {t:"Cho tôi xin một vé đi tuổi thơ",a:"Nguyễn Nhật Ánh",cd:0,tl:"truyen",d:"Những trò nghịch ngợm của bốn đứa trẻ khiến người lớn cũng nhớ lại tuổi thơ của mình.",o:"Thư viện trường"},
+ {t:"Góc sân và khoảng trời",a:"Trần Đăng Khoa",cd:0,tl:"tho",d:"Những bài thơ nhà thơ viết từ khi còn nhỏ về làng quê, góc sân và bầu trời quen thuộc.",o:"Thư viện trường"},
+ {t:"Mười vạn câu hỏi vì sao",a:"Nhiều tác giả",cd:1,tl:"thongtin",d:"Giải đáp những câu hỏi về bầu trời, cây cối, con vật và các hiện tượng tự nhiên.",o:"Thư viện trường"},
+ {t:"Dế Mèn phiêu lưu kí",a:"Tô Hoài",cd:1,tl:"truyen",d:"Chú Dế Mèn rời nhà đi phiêu lưu, gặp nhiều con vật và hiểu ra nhiều bài học.",o:"Tủ sách lớp"},
+ {t:"Những tấm lòng cao cả",a:"Edmondo De Amicis",cd:2,tl:"truyen",d:"Nhật kí một năm học của cậu bé En-ri-cô với thầy cô, bạn bè và gia đình.",o:"Thư viện trường"},
+ {t:"Không gia đình",a:"Hector Malot",cd:2,tl:"truyen",d:"Cậu bé Rê-mi đi khắp nơi cùng gánh xiếc rong, vừa đi vừa học chữ và học làm người.",o:"Thư viện trường"},
+ {t:"Hoàng tử bé",a:"Antoine de Saint-Exupéry",cd:4,tl:"truyen",d:"Hoàng tử bé rời hành tinh nhỏ của mình và đi tìm hiểu điều gì là quan trọng nhất.",o:"Thư viện trường"},
+ {t:"Đất rừng phương Nam",a:"Đoàn Giỏi",cd:5,tl:"truyen",d:"Cậu bé An lưu lạc giữa vùng sông nước, rừng tràm miền Nam đầy sản vật và con người tốt bụng.",o:"Thư viện trường"},
+ {t:"Kim Đồng",a:"Tô Hoài",cd:6,tl:"truyen",d:"Câu chuyện về người đội viên đầu tiên của Đội, nhanh trí và dũng cảm.",o:"Thư viện trường"},
+ {t:"Lá cờ thêu sáu chữ vàng",a:"Nguyễn Huy Tưởng",cd:6,tl:"truyen",d:"Trần Quốc Toản tuổi nhỏ chí lớn, tự lập đội quân đi đánh giặc giữ nước.",o:"Thư viện trường"},
+ {t:"Chuyện con mèo dạy hải âu bay",a:"Luis Sepúlveda",cd:7,tl:"truyen",d:"Một chú mèo giữ lời hứa nuôi chú hải âu con, lời hứa của chú khó hơn chú nghĩ.",o:"Thư viện trường"}
+];
+const COLORS=["#e8553d","#1f8a83","#c9871a","#7a4fb5","#1d3a6b","#2e7d32"];
+
+/* ---------- views ---------- */
+const views=["tu-sach","phieu-doc","bia-sach","dai-su"];
+function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:"tu-sach";
+ document.querySelectorAll("section[data-view]").forEach(s=>s.classList.toggle("on",s.dataset.view===v));
+ document.querySelectorAll(".spine").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+v));
+ if(v==="phieu-doc")drawP();if(v==="bia-sach")drawB();if(v==="dai-su")drawD();}
+window.addEventListener("hashchange",()=>{route();$("main").scrollIntoView({block:"start"})});
+
+/* ---------- canvas helpers ---------- */
+function wrap(ctx,text,x,y,maxW,lh,maxLines){const words=String(text||"").split(/\s+/).filter(Boolean);let line="",lines=0;
+ for(const w of words){const t=line?line+" "+w:w;if(ctx.measureText(t).width>maxW&&line){ctx.fillText(line,x,y);y+=lh;lines++;line=w;if(maxLines&&lines>=maxLines-1){}}else line=t;}
+ if(line){ctx.fillText(line,x,y);y+=lh}return y;}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+const F=(w,s,f)=>`${w} ${s}px ${f==="b"?'"Baloo 2"':'"Be Vietnam Pro"'}, sans-serif`;
+let dl=null;
+async function saveCanvas(cv,name){
+ const url=cv.toDataURL("image/png");
+ try{if(dl){const blob=await new Promise(r=>cv.toBlob(r,"image/png"));await dl.save({filename:name,data:blob});return}}catch(e){}
+ $("#dlgImg").src=url;try{$("#dlg").showModal()}catch(e){$("#dlg").setAttribute("open","")}}
+$("#dlgClose").onclick=()=>{try{$("#dlg").close()}catch(e){$("#dlg").removeAttribute("open")}};
+async function copy(t,btn){try{await navigator.clipboard.writeText(t);const o=btn.textContent;btn.textContent="Đã sao chép";setTimeout(()=>btn.textContent=o,1500)}catch(e){btn.textContent="Chưa sao chép được"}}
+
+/* ---------- Tủ sách ---------- */
+let fCd=-1,fTl="all";
+function chips(el,items,cur,on){el.innerHTML="";items.forEach(([v,l])=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=l;b.setAttribute("aria-pressed",v===cur);b.onclick=()=>on(v);el.appendChild(b)})}
+function renderFilters(){chips($("#cdChips"),[[-1,"Tất cả chủ điểm"],...CHU_DIEM.map((c,i)=>[i,c])],fCd,v=>{fCd=v;renderFilters();renderBooks()});
+ chips($("#tlChips"),[["all","Mọi thể loại"],...Object.entries(TL)],fTl,v=>{fTl=v;renderFilters();renderBooks()});}
+function renderBooks(){const q=$("#q").value.trim().toLowerCase();const el=$("#books");el.innerHTML="";
+ const list=BOOKS.filter(b=>(fCd<0||b.cd===fCd)&&(fTl==="all"||b.tl===fTl)&&(!q||(b.t+" "+b.a).toLowerCase().includes(q)));
+ if(!list.length){const p=document.createElement("p");p.className="note";p.textContent="Chủ điểm này cô giáo đang bổ sung sách. Em có thể chọn sách ở thư viện trường rồi ghi vào phiếu đọc.";el.appendChild(p);return}
+ list.forEach(b=>{const c=document.createElement("article");c.className="book";c.style.setProperty("--c",COLORS[b.cd%COLORS.length]);
+  c.innerHTML='<div class="sp"></div><div class="in"><h3></h3><div class="meta"></div><p></p><div style="margin-bottom:10px"><span class="tag"></span><span class="tag"></span></div><button class="btn" type="button">Em chọn bài này</button></div>';
+  c.querySelector("h3").textContent=b.t;c.querySelector(".meta").textContent=b.a+" · "+CHU_DIEM[b.cd];
+  c.querySelector("p").textContent=b.d;const tg=c.querySelectorAll(".tag");tg[0].textContent=TL[b.tl];tg[1].textContent="Tìm ở: "+b.o;
+  c.querySelector("button").onclick=()=>{$("#pTitle").value=b.t;$("#pAuthor").value=b.a;$("#pGenre").value=b.tl;$("#pSource").value=b.o;$("#bTitle").value=b.t;$("#bAuthor").value=b.a;$("#dTitle").value=b.t;
+   onGenre();saveP();location.hash="phieu-doc"};el.appendChild(c)})}
+$("#q").addEventListener("input",renderBooks);
+
+const QUIZ=[["Trang có tên truyện, tên tác giả và toàn bộ câu chuyện.","goc"],["Trang ghi “Lời giải chi tiết: phiếu đọc sách mẫu”.","mau"],["Trang ghi “35 bài viết phiếu đọc sách hay nhất”.","mau"],["Bài thơ in trong tập thơ của nhà thơ ở thư viện trường.","goc"]];
+const qa=store.get("quiz",{});
+function renderQuiz(){const ol=$("#quiz");ol.innerHTML="";let right=0;
+ QUIZ.forEach(([t,ans],i)=>{const li=document.createElement("li");const p=document.createElement("div");p.textContent=t;li.appendChild(p);
+  const r=document.createElement("div");r.className="row";
+  [["goc","Văn bản gốc"],["mau","Bài giải mẫu"]].forEach(([v,l])=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=l;b.setAttribute("aria-pressed",qa[i]===v);b.onclick=()=>{qa[i]=v;store.set("quiz",qa);renderQuiz()};r.appendChild(b)});
+  if(qa[i]){const s=document.createElement("span");const ok=qa[i]===ans;if(ok)right++;s.className=ok?"ok":"no";s.textContent=ok?"Đúng rồi!":(ans==="mau"?"Chưa đúng: đây là bài làm sẵn, em không chép.":"Chưa đúng: đây là văn bản gốc để đọc.");r.appendChild(s)}
+  li.appendChild(r);ol.appendChild(li)});
+ $("#quizScore").textContent=Object.keys(qa).length?`Em đúng ${right}/${QUIZ.length} câu.`:""}
+
+/* ---------- Phiếu đọc ---------- */
+const HINT={truyen:["Ví dụ: một việc làm, một lời nói của nhân vật, một cảnh trong truyện.","Việc làm hoặc lời nói đó cho em thấy nhân vật là người thế nào? Em học được điều gì?"],
+ tho:["Ví dụ: một hình ảnh, một câu thơ em thích nhất.","Hình ảnh ấy gợi cho em cảm xúc gì? Em liên tưởng đến điều gì quanh em?"],
+ thongtin:["Ví dụ: một thông tin, một con số, một hình ảnh trong bài.","Em biết thêm điều gì mới? Thông tin đó giúp em hiểu điều gì?"]};
+const pIds=["pName","pTitle","pAuthor","pGenre","pSource","pWeb","pDetail","pThink"];
+let pStar=store.get("pstar",0);
+function onGenre(){const g=$("#pGenre").value;$("#pDetailHint").textContent=HINT[g][0];$("#pThinkHint").textContent=HINT[g][1];$("#pWeb").hidden=$("#pSource").value!=="Trang web khác";}
+function getP(){const o={};pIds.forEach(k=>o[k]=$("#"+k).value.trim());o.star=pStar;return o}
+function saveP(){store.set("phieu",getP());store.set("pstar",pStar);drawP()}
+function loadP(){const o=store.get("phieu",{});pIds.forEach(k=>{if(o[k]!=null)$("#"+k).value=o[k]});onGenre()}
+function renderStars(){const el=$("#stars");el.innerHTML="";for(let i=1;i<=5;i++){const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=i+" sao";b.setAttribute("aria-pressed",i===pStar);b.onclick=()=>{pStar=i;renderStars();saveP()};el.appendChild(b)}}
+function drawP(){const cv=$("#pCanvas"),c=cv.getContext("2d"),o=getP(),W=1000;
+ c.clearRect(0,0,W,cv.height);c.fillStyle="#fffdf6";c.fillRect(0,0,W,cv.height);c.fillStyle="#1d3a6b";c.fillRect(0,0,W,150);
+ c.fillStyle="#ffc83d";c.fillRect(0,150,W,12);c.fillStyle="#fff";c.font=F(800,58,"b");c.fillText("PHIẾU ĐỌC SÁCH",56,98);
+ c.font=F(600,24);c.fillText("Góc đọc 5D",56,134);
+ let y=225;const lab=(t)=>{c.fillStyle="#e8553d";c.font=F(800,30,"b");c.fillText(t,56,y);y+=44};
+ const val=(t,ph)=>{c.font=F(400,26);c.fillStyle=t?"#1d2b45":"#9aa3b5";y=wrap(c,t||ph,56,y,W-112,38);y+=18};
+ lab("1. Em đọc gì?");c.font=F(700,28);c.fillStyle="#1d2b45";y=wrap(c,(o.pTitle||"Tên bài")+(o.pAuthor?" – "+o.pAuthor:""),56,y,W-112,40);
+ c.font=F(400,24);c.fillStyle="#5a6680";const src=o.pSource==="Trang web khác"?(o.pWeb?"Trang web: "+o.pWeb:"Trang web khác"):o.pSource;
+ c.fillText(TL[o.pGenre]+" · Tìm ở: "+src,56,y);y+=60;
+ lab("2. Em nhớ chi tiết nào?");val(o.pDetail,"Chi tiết em nhớ…");
+ lab("3. Chi tiết đó giúp em hiểu hoặc nghĩ gì?");val(o.pThink,"Điều em hiểu, em nghĩ…");
+ c.fillStyle="#e8553d";c.font=F(800,30,"b");c.fillText("Mức độ yêu thích",56,y);y+=46;
+ for(let i=0;i<5;i++){star(c,76+i*58,y-10,22,i<o.star?"#ffc83d":"#e3e6ee")}y+=50;
+ y+=10;c.font=F(600,24);c.fillStyle="#1d2b45";c.fillText("Người đọc: "+(o.pName||"…"),56,y);
+ const h=Math.max(y+50,700);if(cv.height!==h){cv.height=h;drawP()}}
+function star(c,x,y,r,col){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr2=i%2?r*.45:r;c.lineTo(x+rr2*Math.cos(a),y+rr2*Math.sin(a))}c.closePath();c.fillStyle=col;c.fill()}
+pIds.forEach(k=>$("#"+k).addEventListener("input",()=>{onGenre();saveP()}));
+$("#pGenre").addEventListener("change",()=>{onGenre();saveP()});$("#pSource").addEventListener("change",()=>{onGenre();saveP()});
+$("#pForm").addEventListener("submit",e=>{e.preventDefault();const o=getP();const miss=[];
+ if(!o.pTitle)miss.push("tên bài");if(o.pDetail.split(/\s+/).filter(Boolean).length<8)miss.push("chi tiết em nhớ (ít nhất 8 chữ)");
+ if(o.pThink.split(/\s+/).filter(Boolean).length<8)miss.push("điều em hiểu, em nghĩ (ít nhất 8 chữ)");
+ if(o.pSource==="Trang web khác"&&!o.pWeb)miss.push("tên trang web");
+ $("#pWarn").textContent=miss.length?"Em bổ sung thêm: "+miss.join(", ")+".":"Phiếu đã hoàn thành. Em lưu ảnh hoặc sao chép để gửi cô nhé!";
+ $("#pWarn").className=miss.length?"warn":"warn ok";drawP()});
+$("#pNew").onclick=()=>{pIds.forEach(k=>{$("#"+k).value=k==="pName"?$("#pName").value:""});$("#pGenre").value="truyen";$("#pSource").value="Tủ sách lớp";pStar=0;renderStars();onGenre();saveP();$("#pWarn").textContent=""};
+$("#pSave").onclick=()=>saveCanvas($("#pCanvas"),"phieu-doc.png");
+$("#pCopy").onclick=e=>{const o=getP();copy(`PHIẾU ĐỌC – ${o.pName}\n1. Em đọc: ${o.pTitle}${o.pAuthor?" – "+o.pAuthor:""} (${TL[o.pGenre]}). Tìm ở: ${o.pSource==="Trang web khác"?o.pWeb:o.pSource}\n2. Chi tiết em nhớ: ${o.pDetail}\n3. Em hiểu, em nghĩ: ${o.pThink}\nYêu thích: ${o.star}/5 sao`,e.currentTarget)};
+
+/* ---------- Bìa sách ---------- */
+const MOTIFS=[["sun","Mặt trời"],["moon","Trăng sao"],["tree","Cây xanh"],["mount","Núi đồi"],["wave","Sông biển"],["house","Ngôi nhà"],["book","Trang sách"],["flower","Bông hoa"]];
+const LAYOUTS=[["center","Tranh ở giữa"],["big","Tranh tràn bìa"],["frame","Có khung viền"]];
+let B=Object.assign({color:0,motif:"sun",layout:"center"},store.get("bia",{}));let bImg=null;
+["bTitle","bAuthor","bBy","bWhy"].forEach(k=>{if(B[k])$("#"+k).value=B[k];$("#"+k).addEventListener("input",()=>{B[k]=$("#"+k).value;store.set("bia",B);drawB()})});
+function renderBControls(){const sc=$("#bColors");sc.innerHTML="";COLORS.forEach((col,i)=>{const b=document.createElement("button");b.type="button";b.className="sw";b.style.background=col;b.setAttribute("aria-label","Màu "+(i+1));b.setAttribute("aria-pressed",i===B.color);b.onclick=()=>{B.color=i;store.set("bia",B);renderBControls();drawB()};sc.appendChild(b)});
+ chips($("#bMotifs"),MOTIFS,B.motif,v=>{B.motif=v;bImg=null;store.set("bia",B);renderBControls();drawB()});
+ chips($("#bLayouts"),LAYOUTS,B.layout,v=>{B.layout=v;store.set("bia",B);renderBControls();drawB()});}
+$("#bFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{bImg=im;drawB()};im.src=r.result};r.readAsDataURL(f)});
+function motif(c,m,x,y,s){c.save();c.translate(x,y);c.scale(s/200,s/200);
+ const P=(col)=>{c.fillStyle=col;c.fill()};
+ if(m==="sun"){c.beginPath();c.arc(0,0,60,0,7);P("#ffc83d");c.strokeStyle="#ffc83d";c.lineWidth=12;c.lineCap="round";for(let i=0;i<12;i++){const a=i*Math.PI/6;c.beginPath();c.moveTo(78*Math.cos(a),78*Math.sin(a));c.lineTo(98*Math.cos(a),98*Math.sin(a));c.stroke()}}
+ if(m==="moon"){c.beginPath();c.arc(0,0,70,0,7);P("#fff3c4");c.beginPath();c.arc(30,-20,62,0,7);P("rgba(0,0,0,.35)");[[-70,-80],[80,60],[60,-90],[-90,50]].forEach(([a,b])=>star(c,a,b,14,"#fff3c4"))}
+ if(m==="tree"){c.fillStyle="#7a4b22";c.fillRect(-14,10,28,90);c.beginPath();c.arc(0,-20,70,0,7);P("#3fae5a");c.beginPath();c.arc(-45,10,45,0,7);P("#2e8f47");c.beginPath();c.arc(45,10,45,0,7);P("#2e8f47")}
+ if(m==="mount"){c.beginPath();c.moveTo(-110,90);c.lineTo(-30,-60);c.lineTo(50,90);P("#3b6ea8");c.beginPath();c.moveTo(-20,90);c.lineTo(50,-30);c.lineTo(120,90);P("#5b8fd0");c.beginPath();c.moveTo(-30,-60);c.lineTo(-48,-26);c.lineTo(-12,-26);P("#fff")}
+ if(m==="wave"){c.lineWidth=16;c.strokeStyle="#bfe6ff";c.lineCap="round";for(let k=0;k<3;k++){c.beginPath();for(let i=-110;i<=110;i+=5)c.lineTo(i,-40+k*45+Math.sin(i/22)*14);c.stroke()}}
+ if(m==="house"){c.fillStyle="#ffe3b3";c.fillRect(-70,-10,140,100);c.beginPath();c.moveTo(-90,-5);c.lineTo(0,-90);c.lineTo(90,-5);P("#c0392b");c.fillStyle="#7a4b22";c.fillRect(-18,35,36,55);c.fillStyle="#8fd3ff";c.fillRect(30,10,28,28)}
+ if(m==="book"){c.beginPath();c.moveTo(-100,-60);c.quadraticCurveTo(-50,-80,0,-55);c.lineTo(0,80);c.quadraticCurveTo(-50,55,-100,75);P("#fff");c.beginPath();c.moveTo(100,-60);c.quadraticCurveTo(50,-80,0,-55);c.lineTo(0,80);c.quadraticCurveTo(50,55,100,75);P("#f1f1f1");c.strokeStyle="#c9ced8";c.lineWidth=4;for(let i=0;i<4;i++){c.beginPath();c.moveTo(-85,-30+i*25);c.lineTo(-15,-30+i*25);c.stroke();c.beginPath();c.moveTo(15,-30+i*25);c.lineTo(85,-30+i*25);c.stroke()}}
+ if(m==="flower"){c.fillStyle="#2e8f47";c.fillRect(-6,20,12,85);for(let i=0;i<6;i++){const a=i*Math.PI/3;c.beginPath();c.ellipse(42*Math.cos(a),-20+42*Math.sin(a),30,20,a,0,7);P("#ff8fb1")}c.beginPath();c.arc(0,-20,24,0,7);P("#ffc83d")}
+ c.restore()}
+function drawB(){const cv=$("#bCanvas"),c=cv.getContext("2d"),W=700,H=980,col=COLORS[B.color];
+ c.fillStyle=col;c.fillRect(0,0,W,H);c.fillStyle="rgba(0,0,0,.18)";c.fillRect(0,0,36,H);
+ const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,"rgba(255,255,255,.18)");g.addColorStop(1,"rgba(0,0,0,.12)");c.fillStyle=g;c.fillRect(0,0,W,H);
+ let ix=90,iy=300,iw=540,ih=440;
+ if(B.layout==="big"){ix=36;iy=0;iw=W-36;ih=H}
+ if(B.layout==="frame"){c.strokeStyle="#fff";c.lineWidth=10;c.strokeRect(70,40,W-110,H-80);ix=110;iy=290;iw=W-190;ih=430}
+ if(bImg){c.save();rr(c,ix,iy,iw,ih,B.layout==="big"?0:18);c.clip();const s=Math.max(iw/bImg.width,ih/bImg.height);c.drawImage(bImg,ix+(iw-bImg.width*s)/2,iy+(ih-bImg.height*s)/2,bImg.width*s,bImg.height*s);c.restore()}
+ else{if(B.layout!=="big"){c.fillStyle="rgba(255,255,255,.16)";rr(c,ix,iy,iw,ih,18);c.fill()}motif(c,B.motif,ix+iw/2,iy+ih/2,Math.min(iw,ih)*.8)}
+ const shade=B.layout==="big";if(shade){c.fillStyle="rgba(0,0,0,.42)";c.fillRect(36,0,W-36,250);c.fillRect(36,H-150,W-36,150)}
+ c.fillStyle="#fff";c.textAlign="center";c.font=F(800,64,"b");const title=$("#bTitle").value||"Tên sách";
+ let y=wrap(c,title,W/2+18,130,W-170,66);c.font=F(600,30);c.fillText($("#bAuthor").value||"Tác giả",W/2+18,Math.max(y+6,220));
+ c.font=F(600,24);c.fillText("Bìa do "+($("#bBy").value||"…")+" thiết kế",W/2+18,H-70);c.textAlign="start"}
+$("#bSave").onclick=()=>{if($("#bWhy").value.trim().split(/\s+/).filter(Boolean).length<8){$("#bWarn").textContent="Em viết thêm vì sao em thiết kế bìa như vậy (ít nhất 8 chữ) rồi mới lưu nhé.";return}
+ $("#bWarn").textContent="";saveCanvas($("#bCanvas"),"bia-sach.png")};
+$("#bReset").onclick=()=>{B={color:0,motif:"sun",layout:"center"};bImg=null;["bTitle","bAuthor","bBy","bWhy"].forEach(k=>$("#"+k).value="");$("#bFile").value="";store.set("bia",B);renderBControls();drawB()};
+
+/* ---------- Đại sứ sách ---------- */
+const dIds=["dName","dTitle","dWhy","dDetail","dAsk"];const D=store.get("daisu",{});
+dIds.forEach(k=>{if(D[k])$("#"+k).value=D[k];$("#"+k).addEventListener("input",()=>{D[k]=$("#"+k).value;store.set("daisu",D);drawD()})});
+function drawCard(cv,o){const c=cv.getContext("2d"),W=1000,H=700;c.fillStyle="#7a4fb5";c.fillRect(0,0,W,H);
+ c.fillStyle="#fff";rr(c,40,40,W-80,H-80,28);c.fill();c.fillStyle="#ffc83d";rr(c,40,40,W-80,120,28);c.fill();c.fillRect(40,120,W-80,40);
+ c.fillStyle="#1d2b45";c.font=F(800,44,"b");c.fillText("ĐẠI SỨ SÁCH GIỚI THIỆU",80,118);
+ c.font=F(800,40,"b");c.fillStyle="#7a4fb5";let y=wrap(c,o.dTitle||"Tên cuốn sách",80,225,W-160,46);
+ const part=(lab,t,ph)=>{c.font=F(700,24);c.fillStyle="#e8553d";c.fillText(lab,80,y+14);y+=48;c.font=F(400,25);c.fillStyle=t?"#1d2b45":"#9aa3b5";y=wrap(c,t||ph,80,y,W-160,34);y+=6};
+ part("Mình giới thiệu vì",o.dWhy,"…");part("Chi tiết đáng nhớ",o.dDetail,"…");part("Bạn thử đoán xem",o.dAsk,"…");
+ c.font=F(600,22);c.fillStyle="#5a6680";c.fillText("Đại sứ: "+(o.dName||"…")+" · Góc đọc 5D",80,H-70)}
+function drawD(){const o={};dIds.forEach(k=>o[k]=$("#"+k).value.trim());drawCard($("#dCanvas"),o)}
+$("#dMake").onclick=()=>{const o={};dIds.forEach(k=>o[k]=$("#"+k).value.trim());const miss=[];
+ if(!o.dTitle)miss.push("tên sách");if(!o.dWhy)miss.push("lí do giới thiệu");if(!o.dDetail)miss.push("chi tiết đáng nhớ");if(!o.dAsk)miss.push("câu hỏi cho bạn");
+ $("#dWarn").textContent=miss.length?"Em bổ sung: "+miss.join(", ")+".":"Thẻ đã sẵn sàng. Em tập nói trong một phút nhé!";$("#dWarn").className=miss.length?"warn":"warn ok";drawD()};
+$("#dSave").onclick=()=>saveCanvas($("#dCanvas"),"the-dai-su-sach.png");
+$("#dCopy").onclick=e=>{const g=k=>$("#"+k).value.trim();copy(`Đại sứ sách ${g("dName")} giới thiệu: ${g("dTitle")}\nMình giới thiệu vì: ${g("dWhy")}\nChi tiết đáng nhớ: ${g("dDetail")}\nBạn thử đoán xem: ${g("dAsk")}`,e.currentTarget)};
+let tLeft=60,tId=null;const tShow=()=>{$("#tShow").textContent=Math.floor(tLeft/60)+":"+String(tLeft%60).padStart(2,"0")};
+$("#tGo").onclick=()=>{clearInterval(tId);tLeft=60;tShow();tId=setInterval(()=>{tLeft--;tShow();if(tLeft<=0){clearInterval(tId);$("#tShow").textContent="Hết giờ!"}},1000)};
+$("#tStop").onclick=()=>{clearInterval(tId)};
+const SAMPLES=[
+ {dName:"Thẻ mẫu",dTitle:"Dế Mèn phiêu lưu kí – Tô Hoài",dWhy:"truyện cho mình thấy một chú dế kiêu căng đã thay đổi như thế nào sau một lần mắc lỗi.",dDetail:"Dế Mèn trêu chị Cốc và gây ra chuyện buồn cho Dế Choắt. Chú ân hận suốt một thời gian dài.",dAsk:"Sau chuyện đó, Dế Mèn đã làm gì để sửa lỗi?"},
+ {dName:"Thẻ mẫu",dTitle:"Mười vạn câu hỏi vì sao",dWhy:"cuốn sách trả lời đúng những điều mình vẫn thắc mắc mỗi ngày.",dDetail:"Mình đọc được vì sao bầu trời lại có màu xanh vào ban ngày.",dAsk:"Bạn có biết vì sao lá cây chuyển sang màu vàng không?"}];
+function renderGallery(){const el=$("#gallery");el.innerHTML="";SAMPLES.forEach(s=>{const cv=document.createElement("canvas");cv.width=1000;cv.height=700;cv.style.width="100%";cv.style.borderRadius="10px";cv.setAttribute("aria-label","Thẻ mẫu: "+s.dTitle);drawCard(cv,s);el.appendChild(cv)})}
+
+/* ---------- start ---------- */
+renderFilters();renderBooks();renderQuiz();loadP();renderStars();renderBControls();route();
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{drawP();drawB();drawD();renderGallery()});
+renderGallery();
+if(window.claude&&window.claude.use){window.claude.use("downloads").then(n=>{dl=n}).catch(()=>{})}
+}
+</script>
+</body>
+</html>
